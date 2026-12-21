@@ -1,0 +1,4 @@
+# Core is Python standard library only -- nothing to install.
+# Optional, only if you add an HTTP adapter around the core:
+# fastapi
+# uvicorn

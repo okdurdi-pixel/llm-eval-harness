@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evalgate — LLM regression gate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fafafa;--surface:#fff;--muted:#f4f4f5;--border:#e4e4e7;--text:#18181b;--sub:#71717a;--accent:#3F6212;--accent-soft:#f0fdf4;--bad:#b91c1c;--bad-soft:#fef2f2;--radius:8px}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:inherit}.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 24px;position:sticky;top:0;z-index:5}
+.mark{width:24px;height:24px;border:1.5px solid var(--accent);border-radius:6px;display:grid;place-items:center;color:var(--accent)}
+.brand{font-weight:600;letter-spacing:-.02em}.brand span{color:var(--sub);font-weight:400}
+.topbar nav{margin-left:auto;display:flex;gap:20px;color:var(--sub);font-size:13px}.topbar nav a{text-decoration:none}.topbar nav a:hover{color:var(--text)}
+.shell{display:grid;grid-template-columns:232px 1fr;max-width:1280px;margin:0 auto;min-height:calc(100vh - 52px)}
+aside{border-right:1px solid var(--border);padding:24px 16px;background:var(--surface)}
+aside h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:0 8px 8px;font-weight:600}
+.run{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:var(--radius);padding:8px;cursor:pointer;font:inherit}
+.run:hover{background:var(--muted)}.run[aria-current="true"]{background:var(--accent-soft);border-color:#bbf7d0}
+.run b{display:block;font-size:13px;font-weight:500}.run small{color:var(--sub);font-size:12px}
+.pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.02em}
+.pass{background:var(--accent-soft);color:var(--accent);border:1px solid #bbf7d0}.fail{background:var(--bad-soft);color:var(--bad);border:1px solid #fecaca}
+main{padding:32px;min-width:0}
+h1{font-size:24px;letter-spacing:-.03em;margin:0 0 4px}.lede{color:var(--sub);margin:0 0 24px;max-width:640px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.card label{font-size:12px;color:var(--sub);display:block;margin-bottom:4px}
+.card .value{font-size:28px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.card .note{font-size:12px;color:var(--sub)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:24px}
+.panel>header{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.panel h2{font-size:15px;margin:0;letter-spacing:-.01em}.panel header p{margin:0;color:var(--sub);font-size:13px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);text-align:left;padding:10px 16px;border-bottom:1px solid var(--border);font-weight:600}
+td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:top}tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}tbody tr:hover{background:#fcfcfc}tbody tr[aria-selected="true"]{background:var(--accent-soft)}
+.bar{height:6px;background:var(--muted);border-radius:3px;width:96px;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}.bar i.low{background:var(--bad)}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:16px}
+.controls label{font-size:13px;font-weight:500;display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 0}
+input[type=search]{font:inherit;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius);min-width:220px}
+input[type=search]:focus,input[type=range]:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#detail{padding:16px;display:none}#detail.open{display:block}
+#detail h3{margin:0 0 8px;font-size:14px}.quote{border-left:2px solid var(--border);padding:4px 0 4px 12px;color:#3f3f46;margin:8px 0}
+.unsupported{border-left-color:var(--bad);background:var(--bad-soft);padding:8px 12px}
+.empty{padding:32px;text-align:center;color:var(--sub)}
+footer{color:var(--sub);font-size:12px;padding:0 32px 32px;max-width:1280px;margin:0 auto}
+@media(max-width:900px){.shell{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--border)}.cards{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr}main{padding:20px}.topbar nav{display:none}table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 21V4m0 1h13l-2.5 4L17 13H4"/></svg></div>
+  <div class="brand">Evalgate <span>/ llm-eval-harness</span></div>
+  <nav><a href="#cases">Cases</a><a href="#gate">Gate</a><a href="../README.md">README</a></nav>
+</header>
+<div class="shell">
+  <aside aria-label="Evaluation runs">
+    <h2>Runs</h2>
+    <button class="run" id="run-stored" aria-current="true"><b>Stored answers</b><small>data/sample.jsonl · 4 cases</small> <span class="pill fail">FAIL</span></button>
+    <button class="run" id="run-mock" aria-current="false"><b>Mock generator</b><small>extractive, offline · 4 cases</small> <span class="pill pass">PASS</span></button>
+    <h2 style="margin-top:24px">About this demo</h2>
+    <p style="color:var(--sub);font-size:13px;margin:0 8px">Scores below are the real output of <span class="mono">python3 demo.py</span> on the sample dataset. Move the gate thresholds to see the verdict recompute.</p>
+  </aside>
+  <main>
+    <h1>Regression gate</h1>
+    <p class="lede">Faithfulness, answer relevance and citation coverage for every case in the dataset, with a pass/fail gate designed to run in CI.</p>
+    <section class="cards" aria-label="Aggregate scores">
+      <div class="card"><label>Verdict</label><div class="value" id="verdict">FAIL</div><div class="note" id="verdict-note">2 gate failures</div></div>
+      <div class="card"><label>Mean faithfulness</label><div class="value mono" id="m-faith">0.750</div><div class="note">sentences supported by sources</div></div>
+      <div class="card"><label>Mean relevance</label><div class="value mono" id="m-rel">0.434</div><div class="note">question-term coverage</div></div>
+      <div class="card"><label>Citation coverage</label><div class="value mono" id="m-cite">1.000</div><div class="note">sentences with a valid [n]</div></div>
+    </section>
+
+    <section class="panel" id="gate">
+      <header><h2>Gate thresholds</h2><p>Same defaults as <span class="mono">EvalConfig</span> in the Python core.</p></header>
+      <div class="controls">
+        <div><label for="t-faith">Min faithfulness <span class="mono" id="t-faith-v">0.80</span></label><input type="range" id="t-faith" min="0" max="1" step="0.05" value="0.8"></div>
+        <div><label for="t-rel">Min relevance <span class="mono" id="t-rel-v">0.30</span></label><input type="range" id="t-rel" min="0" max="1" step="0.05" value="0.3"></div>
+        <div><label for="t-cite">Min citation coverage <span class="mono" id="t-cite-v">0.50</span></label><input type="range" id="t-cite" min="0" max="1" step="0.05" value="0.5"></div>
+      </div>
+      <div id="failures" style="padding:0 16px 16px"></div>
+    </section>
+
+    <section class="panel" id="cases">
+      <header><h2>Cases</h2><p>Select a row for the answer and any unsupported sentences.</p>
+        <input type="search" id="filter" placeholder="Filter cases" aria-label="Filter cases" style="margin-left:auto"></header>
+      <table>
+        <thead><tr><th>Case</th><th>Faithfulness</th><th>Relevance</th><th>Citations</th><th>Generated by</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>No cases match that filter.</div>
+      <div id="detail" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+<footer>Evalgate demo — static page, sample data from the repository's own demo run. No network calls.</footer>
+<script>
+const RUNS={
+ stored:{label:"Stored answers",cases:[
+  {id:"refund-window",q:"How long do customers have to request a refund?",a:"Customers may request a refund within 30 days of purchase [1].",f:1,r:.4033,c:1,by:"dataset",bad:[]},
+  {id:"password-reset",q:"How does a user reset their password?",a:"Users reset their password from the account settings page [1]. The reset link expires after 15 minutes [2].",f:1,r:.448,c:1,by:"dataset",bad:[]},
+  {id:"hallucinated-sla",q:"What uptime does the service guarantee?",a:"The service guarantees 100 percent uptime with a full refund for any downtime [1].",f:0,r:.3414,c:1,by:"dataset",bad:["The service guarantees 100 percent uptime with a full refund for any downtime [1]."]},
+  {id:"support-hours",q:"When is support available?",a:"Support is available Monday to Friday, 9am to 6pm IST [1]. Enterprise customers get a dedicated support engineer [2].",f:1,r:.5434,c:1,by:"mock-extractive",bad:[]}]},
+ mock:{label:"Mock generator",cases:[
+  {id:"refund-window",q:"How long do customers have to request a refund?",a:"Customers may request a refund within 30 days of purchase [1]. Refunds are issued to the original payment method within 5 business days [2].",f:1,r:.3325,c:1,by:"mock-extractive",bad:[]},
+  {id:"password-reset",q:"How does a user reset their password?",a:"Users reset their password from the account settings page [1]. A password reset link expires after 15 minutes [2].",f:1,r:.4782,c:1,by:"mock-extractive",bad:[]},
+  {id:"hallucinated-sla",q:"What uptime does the service guarantee?",a:"The service targets 99.9 percent monthly uptime [1]. Scheduled maintenance is announced 7 days in advance [2].",f:1,r:.3195,c:1,by:"mock-extractive",bad:[]},
+  {id:"support-hours",q:"When is support available?",a:"Support is available Monday to Friday, 9am to 6pm IST [1]. Enterprise customers get a dedicated support engineer [2].",f:1,r:.5434,c:1,by:"mock-extractive",bad:[]}]}
+};
+let current="stored", selected=null;
+const $=id=>document.getElementById(id);
+const mean=(xs,k)=>xs.reduce((s,x)=>s+x[k],0)/xs.length;
+function bar(v,floor){return `<span class="mono">${v.toFixed(3)}</span><div class="bar"><i class="${v<floor?"low":""}" style="width:${v*100}%"></i></div>`}
+function render(){
+  const cases=RUNS[current].cases, q=$("filter").value.toLowerCase();
+  const tf=+$("t-faith").value,tr=+$("t-rel").value,tc=+$("t-cite").value;
+  $("t-faith-v").textContent=tf.toFixed(2);$("t-rel-v").textContent=tr.toFixed(2);$("t-cite-v").textContent=tc.toFixed(2);
+  const mf=mean(cases,"f"),mr=mean(cases,"r"),mc=mean(cases,"c");
+  $("m-faith").textContent=mf.toFixed(3);$("m-rel").textContent=mr.toFixed(3);$("m-cite").textContent=mc.toFixed(3);
+  const failures=[];
+  if(mf<tf)failures.push(`mean faithfulness ${mf.toFixed(3)} < threshold ${tf.toFixed(2)}`);
+  if(mr<tr)failures.push(`mean relevance ${mr.toFixed(3)} < threshold ${tr.toFixed(2)}`);
+  if(mc<tc)failures.push(`mean citation coverage ${mc.toFixed(3)} < threshold ${tc.toFixed(2)}`);
+  cases.forEach(c=>{if(c.f<0.5)failures.push(`case ${c.id}: faithfulness ${c.f.toFixed(3)} < per-case floor 0.50`)});
+  $("verdict").textContent=failures.length?"FAIL":"PASS";
+  $("verdict").style.color=failures.length?"var(--bad)":"var(--accent)";
+  $("verdict-note").textContent=failures.length?`${failures.length} gate failure${failures.length>1?"s":""}`:"all thresholds met";
+  $("failures").innerHTML=failures.length
+    ?failures.map(f=>`<div class="quote unsupported mono" style="font-size:13px">${f}</div>`).join("")
+    :`<div class="quote" style="border-left-color:var(--accent);background:var(--accent-soft);padding:8px 12px">Gate passes at these thresholds. In CI the CLI exits 0.</div>`;
+  const visible=cases.filter(c=>(c.id+c.q).toLowerCase().includes(q));
+  $("empty").hidden=visible.length>0;
+  $("rows").innerHTML=visible.map(c=>`<tr tabindex="0" data-id="${c.id}" aria-selected="${selected===c.id}">
+    <td><b style="font-weight:500">${c.id}</b><br><span style="color:var(--sub);font-size:13px">${c.q}</span></td>
+    <td>${bar(c.f,0.5)}</td><td>${bar(c.r,tr)}</td><td>${bar(c.c,tc)}</td>
+    <td class="mono" style="font-size:13px">${c.by}</td></tr>`).join("");
+  document.querySelectorAll("#rows tr").forEach(row=>{
+    const open=()=>{selected=row.dataset.id;showDetail(cases.find(c=>c.id===selected));render()};
+    row.addEventListener("click",open);
+    row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}});
+  });
+}
+function showDetail(c){
+  const d=$("detail");d.className="open";
+  d.innerHTML=`<h3>${c.id}</h3><p style="color:var(--sub);margin:0">${c.q}</p>
+    <div class="quote">${c.a}</div>
+    ${c.bad.length?c.bad.map(b=>`<div class="quote unsupported"><b>Unsupported sentence.</b> ${b}<br><span style="color:var(--sub)">The stated number does not appear in the retrieved sources.</span></div>`).join("")
+      :`<p style="color:var(--accent);margin:8px 0 0">Every sentence is supported by the retrieved sources.</p>`}`;
+}
+function setRun(name){current=name;selected=null;$("detail").className="";
+  $("run-stored").setAttribute("aria-current",name==="stored");
+  $("run-mock").setAttribute("aria-current",name==="mock");render()}
+$("run-stored").addEventListener("click",()=>setRun("stored"));
+$("run-mock").addEventListener("click",()=>setRun("mock"));
+["t-faith","t-rel","t-cite","filter"].forEach(id=>$(id).addEventListener("input",render));
+render();
+</script>
+</body>
+</html>
