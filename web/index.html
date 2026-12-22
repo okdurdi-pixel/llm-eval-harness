@@ -7,155 +7,451 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fafafa;--surface:#fff;--muted:#f4f4f5;--border:#e4e4e7;--text:#18181b;--sub:#71717a;--accent:#3F6212;--accent-soft:#f0fdf4;--bad:#b91c1c;--bad-soft:#fef2f2;--radius:8px}
-*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
-a{color:inherit}.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
-.topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 24px;position:sticky;top:0;z-index:5}
-.mark{width:24px;height:24px;border:1.5px solid var(--accent);border-radius:6px;display:grid;place-items:center;color:var(--accent)}
+:root{--bg:#fafafa;--surface:#fff;--muted:#f4f4f5;--border:#e4e4e7;--text:#18181b;--sub:#52525b;--faint:#71717a;--accent:#3F6212;--accent-soft:#f7fee7;--bad:#b91c1c;--bad-soft:#fef2f2;--radius:8px}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;position:sticky;top:0;z-index:5}
+.mark{width:24px;height:24px;border:1.5px solid var(--accent);border-radius:6px;display:grid;place-items:center;color:var(--accent);flex:none}
 .brand{font-weight:600;letter-spacing:-.02em}.brand span{color:var(--sub);font-weight:400}
-.topbar nav{margin-left:auto;display:flex;gap:20px;color:var(--sub);font-size:13px}.topbar nav a{text-decoration:none}.topbar nav a:hover{color:var(--text)}
-.shell{display:grid;grid-template-columns:232px 1fr;max-width:1280px;margin:0 auto;min-height:calc(100vh - 52px)}
+.topbar nav{margin-left:auto;display:flex;gap:20px;font-size:13px;color:var(--sub)}
+.topbar nav a{color:inherit;text-decoration:none}.topbar nav a:hover{color:var(--text)}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr) 340px;max-width:1440px;margin:0 auto;min-height:calc(100vh - 52px)}
 aside{border-right:1px solid var(--border);padding:24px 16px;background:var(--surface)}
-aside h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:0 8px 8px;font-weight:600}
-.run{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:var(--radius);padding:8px;cursor:pointer;font:inherit}
-.run:hover{background:var(--muted)}.run[aria-current="true"]{background:var(--accent-soft);border-color:#bbf7d0}
-.run b{display:block;font-size:13px;font-weight:500}.run small{color:var(--sub);font-size:12px}
-.pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.02em}
-.pass{background:var(--accent-soft);color:var(--accent);border:1px solid #bbf7d0}.fail{background:var(--bad-soft);color:var(--bad);border:1px solid #fecaca}
-main{padding:32px;min-width:0}
-h1{font-size:24px;letter-spacing:-.03em;margin:0 0 4px}.lede{color:var(--sub);margin:0 0 24px;max-width:640px}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
-.card label{font-size:12px;color:var(--sub);display:block;margin-bottom:4px}
-.card .value{font-size:28px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.card .note{font-size:12px;color:var(--sub)}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:24px}
-.panel>header{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
-.panel h2{font-size:15px;margin:0;letter-spacing:-.01em}.panel header p{margin:0;color:var(--sub);font-size:13px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);text-align:left;padding:10px 16px;border-bottom:1px solid var(--border);font-weight:600}
-td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:top}tr:last-child td{border-bottom:0}
-tbody tr{cursor:pointer}tbody tr:hover{background:#fcfcfc}tbody tr[aria-selected="true"]{background:var(--accent-soft)}
-.bar{height:6px;background:var(--muted);border-radius:3px;width:96px;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}.bar i.low{background:var(--bad)}
-.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:16px}
-.controls label{font-size:13px;font-weight:500;display:flex;justify-content:space-between}
-input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 0}
-input[type=search]{font:inherit;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius);min-width:220px}
-input[type=search]:focus,input[type=range]:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#detail{padding:16px;display:none}#detail.open{display:block}
-#detail h3{margin:0 0 8px;font-size:14px}.quote{border-left:2px solid var(--border);padding:4px 0 4px 12px;color:#3f3f46;margin:8px 0}
-.unsupported{border-left-color:var(--bad);background:var(--bad-soft);padding:8px 12px}
-.empty{padding:32px;text-align:center;color:var(--sub)}
-footer{color:var(--sub);font-size:12px;padding:0 32px 32px;max-width:1280px;margin:0 auto}
-@media(max-width:900px){.shell{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--border)}.cards{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr}main{padding:20px}.topbar nav{display:none}table{display:block;overflow-x:auto}}
+aside h2,.inspector h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:28px 8px 10px;font-weight:600}
+aside h2:first-child,.inspector h2:first-child{margin-top:0}
+.run{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:var(--radius);padding:10px 12px;color:var(--text)}
+.run:hover{background:var(--muted)}
+.run[aria-current="true"]{background:var(--accent-soft);border-color:#d9f99d}
+.run b{font-size:13px;font-weight:600;display:block}
+.run small{color:var(--sub);font-size:12px;display:block;margin-top:2px}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;float:right}
+.pill.pass{background:var(--accent-soft);color:var(--accent)}
+.pill.fail{background:var(--bad-soft);color:var(--bad)}
+.note{color:var(--sub);font-size:12.5px;padding:0 8px}
+main{padding:28px 32px;min-width:0}
+h1{font-size:24px;letter-spacing:-.03em;margin:0 0 4px}
+.lede{color:var(--sub);margin:0 0 24px;max-width:700px}
+.verdict{display:flex;align-items:center;gap:16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:16px 20px;margin-bottom:16px;flex-wrap:wrap}
+.verdict .big{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.verdict.pass .big{color:var(--accent)}.verdict.fail .big{color:var(--bad)}
+.verdict .exit{margin-left:auto;color:var(--sub);font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.panel-head h2{font-size:15px;margin:0;letter-spacing:-.01em}
+.panel-head .hint{color:var(--faint);font-size:12.5px;margin-left:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:var(--bg)}
+td.num,th.num{text-align:right}
+tbody tr.case{cursor:pointer}
+tbody tr.case:hover{background:var(--muted)}
+tbody tr.case[aria-selected="true"]{background:var(--accent-soft)}
+.score{font-weight:600}
+.score.low{color:var(--bad)}
+.bar{height:5px;background:var(--muted);border-radius:3px;margin-top:4px;min-width:64px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bar i.low{background:var(--bad)}
+.failures{margin:0;padding:12px 16px 12px 36px;color:var(--bad);font-size:13px}
+.failures:empty{display:none}
+.sliders{padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.slider label{display:flex;justify-content:space-between;font-size:13px;font-weight:500;margin-bottom:8px}
+.slider input[type=range]{width:100%;accent-color:var(--accent)}
+.slider small{color:var(--faint);display:block;margin-top:4px;font-size:12px}
+.chart{padding:16px}
+.tabs{display:flex;gap:4px;padding:10px 16px 0}
+.tab{background:none;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;padding:6px 12px;font-size:13px;color:var(--sub)}
+.tab[aria-selected="true"]{background:var(--bg);border-color:var(--border);color:var(--text);font-weight:600}
+pre.report{margin:0;padding:16px;background:var(--bg);border-top:1px solid var(--border);font-family:"IBM Plex Mono",monospace;font-size:12px;overflow:auto;max-height:380px;white-space:pre-wrap}
+.inspector{border-left:1px solid var(--border);padding:24px 16px;background:var(--surface);min-width:0}
+.inspector h3{font-size:14px;margin:20px 8px 8px}
+.inspector p,.inspector li{font-size:13px;color:var(--sub)}
+.inspector .card{border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin:0 0 10px;background:var(--bg)}
+.inspector .card b{color:var(--text)}
+.unsupported{background:var(--bad-soft);border:1px solid #fecaca;border-radius:var(--radius);padding:10px 12px;color:var(--bad);font-size:13px;margin-bottom:8px}
+.claim{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)}
+.claim:last-child{border-bottom:0}
+.claim .bad{color:var(--bad);font-weight:600}.claim .ok{color:var(--accent);font-weight:600}
+footer{border-top:1px solid var(--border);padding:20px 32px;color:var(--faint);font-size:12.5px;max-width:1440px;margin:0 auto}
+@media(max-width:1120px){.shell{grid-template-columns:232px minmax(0,1fr)}.inspector{grid-column:1/-1;border-left:0;border-top:1px solid var(--border)}}
+@media(max-width:720px){.shell{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--border)}main{padding:20px 16px}.topbar nav{display:none}}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 21V4m0 1h13l-2.5 4L17 13H4"/></svg></div>
-  <div class="brand">Evalgate <span>/ llm-eval-harness</span></div>
-  <nav><a href="#cases">Cases</a><a href="#gate">Gate</a><a href="../README.md">README</a></nav>
+  <div class="mark" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div>
+  <div class="brand">Evalgate <span>llm-eval-harness · v1.1.0</span></div>
+  <nav><a href="#cases">Cases</a><a href="#gate">Gate</a><a href="#report">Report</a><a href="#inspector">Inspector</a></nav>
 </header>
+
 <div class="shell">
-  <aside aria-label="Evaluation runs">
+  <aside aria-label="Runs">
     <h2>Runs</h2>
-    <button class="run" id="run-stored" aria-current="true"><b>Stored answers</b><small>data/sample.jsonl · 4 cases</small> <span class="pill fail">FAIL</span></button>
-    <button class="run" id="run-mock" aria-current="false"><b>Mock generator</b><small>extractive, offline · 4 cases</small> <span class="pill pass">PASS</span></button>
-    <h2 style="margin-top:24px">About this demo</h2>
-    <p style="color:var(--sub);font-size:13px;margin:0 8px">Scores below are the real output of <span class="mono">python3 demo.py</span> on the sample dataset. Move the gate thresholds to see the verdict recompute.</p>
+    <div id="runs"></div>
+    <p class="note">Two runs over the bundled sample dataset. The mock generator is extractive and labelled — its pass is a pipeline sanity check, not a quality claim.</p>
+    <h2>History &amp; diff</h2>
+    <div id="diff" class="note" style="padding:0"></div>
+    <p class="note">In the CLI, runs persist to SQLite (<span class="mono">--history runs.db</span>) and <span class="mono">diff</span> exits 1 on regression.</p>
   </aside>
+
   <main>
     <h1>Regression gate</h1>
-    <p class="lede">Faithfulness, answer relevance and citation coverage for every case in the dataset, with a pass/fail gate designed to run in CI.</p>
-    <section class="cards" aria-label="Aggregate scores">
-      <div class="card"><label>Verdict</label><div class="value" id="verdict">FAIL</div><div class="note" id="verdict-note">2 gate failures</div></div>
-      <div class="card"><label>Mean faithfulness</label><div class="value mono" id="m-faith">0.750</div><div class="note">sentences supported by sources</div></div>
-      <div class="card"><label>Mean relevance</label><div class="value mono" id="m-rel">0.434</div><div class="note">question-term coverage</div></div>
-      <div class="card"><label>Citation coverage</label><div class="value mono" id="m-cite">1.000</div><div class="note">sentences with a valid [n]</div></div>
-    </section>
+    <p class="lede">Score a dataset for faithfulness, relevance, citation coverage and numeric-claim accuracy — then fail CI when quality drops. Every score on this page is computed live in JavaScript with the same lexical metrics as the Python core, over the real sample dataset (including one deliberately hallucinated answer).</p>
 
-    <section class="panel" id="gate">
-      <header><h2>Gate thresholds</h2><p>Same defaults as <span class="mono">EvalConfig</span> in the Python core.</p></header>
-      <div class="controls">
-        <div><label for="t-faith">Min faithfulness <span class="mono" id="t-faith-v">0.80</span></label><input type="range" id="t-faith" min="0" max="1" step="0.05" value="0.8"></div>
-        <div><label for="t-rel">Min relevance <span class="mono" id="t-rel-v">0.30</span></label><input type="range" id="t-rel" min="0" max="1" step="0.05" value="0.3"></div>
-        <div><label for="t-cite">Min citation coverage <span class="mono" id="t-cite-v">0.50</span></label><input type="range" id="t-cite" min="0" max="1" step="0.05" value="0.5"></div>
-      </div>
-      <div id="failures" style="padding:0 16px 16px"></div>
-    </section>
+    <div class="verdict" id="verdict" role="status"></div>
 
-    <section class="panel" id="cases">
-      <header><h2>Cases</h2><p>Select a row for the answer and any unsupported sentences.</p>
-        <input type="search" id="filter" placeholder="Filter cases" aria-label="Filter cases" style="margin-left:auto"></header>
+    <section class="panel" id="cases" aria-label="Cases">
+      <div class="panel-head"><h2>Cases</h2><span class="hint">select a case to inspect it</span></div>
+      <div style="overflow-x:auto">
       <table>
-        <thead><tr><th>Case</th><th>Faithfulness</th><th>Relevance</th><th>Citations</th><th>Generated by</th></tr></thead>
-        <tbody id="rows"></tbody>
+        <thead><tr><th>Case</th><th class="num">Faithfulness</th><th class="num">Relevance</th>
+        <th class="num">Citations</th><th class="num">Numeric claims</th><th>Generated by</th></tr></thead>
+        <tbody id="case-rows"></tbody>
       </table>
-      <div class="empty" id="empty" hidden>No cases match that filter.</div>
-      <div id="detail" aria-live="polite"></div>
+      </div>
+      <ul class="failures" id="failures"></ul>
+    </section>
+
+    <section class="panel" id="gate" aria-label="Gate thresholds">
+      <div class="panel-head"><h2>Gate thresholds</h2><span class="hint">means + per-case floors</span></div>
+      <div class="sliders" id="sliders"></div>
+      <div class="chart" id="chart" aria-label="Metric means against thresholds"></div>
+    </section>
+
+    <section class="panel" id="report" aria-label="Report">
+      <div class="panel-head"><h2>Report</h2><span class="hint">report.md / report.json / report.html</span></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="md" aria-selected="true">Markdown</button>
+        <button class="tab" role="tab" data-tab="json" aria-selected="false">JSON</button>
+      </div>
+      <pre class="report" id="report-body"></pre>
     </section>
   </main>
+
+  <section class="inspector" id="inspector" aria-label="Case inspector">
+    <h2>Case inspector</h2>
+    <div id="inspector-body"></div>
+  </section>
 </div>
-<footer>Evalgate demo — static page, sample data from the repository's own demo run. No network calls.</footer>
+<footer>Evalgate v1.1.0 · deterministic lexical metrics, stdlib-only Python core · sample dataset bundled with the repo; mock answers labelled mock-extractive.</footer>
+
 <script>
-const RUNS={
- stored:{label:"Stored answers",cases:[
-  {id:"refund-window",q:"How long do customers have to request a refund?",a:"Customers may request a refund within 30 days of purchase [1].",f:1,r:.4033,c:1,by:"dataset",bad:[]},
-  {id:"password-reset",q:"How does a user reset their password?",a:"Users reset their password from the account settings page [1]. The reset link expires after 15 minutes [2].",f:1,r:.448,c:1,by:"dataset",bad:[]},
-  {id:"hallucinated-sla",q:"What uptime does the service guarantee?",a:"The service guarantees 100 percent uptime with a full refund for any downtime [1].",f:0,r:.3414,c:1,by:"dataset",bad:["The service guarantees 100 percent uptime with a full refund for any downtime [1]."]},
-  {id:"support-hours",q:"When is support available?",a:"Support is available Monday to Friday, 9am to 6pm IST [1]. Enterprise customers get a dedicated support engineer [2].",f:1,r:.5434,c:1,by:"mock-extractive",bad:[]}]},
- mock:{label:"Mock generator",cases:[
-  {id:"refund-window",q:"How long do customers have to request a refund?",a:"Customers may request a refund within 30 days of purchase [1]. Refunds are issued to the original payment method within 5 business days [2].",f:1,r:.3325,c:1,by:"mock-extractive",bad:[]},
-  {id:"password-reset",q:"How does a user reset their password?",a:"Users reset their password from the account settings page [1]. A password reset link expires after 15 minutes [2].",f:1,r:.4782,c:1,by:"mock-extractive",bad:[]},
-  {id:"hallucinated-sla",q:"What uptime does the service guarantee?",a:"The service targets 99.9 percent monthly uptime [1]. Scheduled maintenance is announced 7 days in advance [2].",f:1,r:.3195,c:1,by:"mock-extractive",bad:[]},
-  {id:"support-hours",q:"When is support available?",a:"Support is available Monday to Friday, 9am to 6pm IST [1]. Enterprise customers get a dedicated support engineer [2].",f:1,r:.5434,c:1,by:"mock-extractive",bad:[]}]}
-};
-let current="stored", selected=null;
-const $=id=>document.getElementById(id);
-const mean=(xs,k)=>xs.reduce((s,x)=>s+x[k],0)/xs.length;
-function bar(v,floor){return `<span class="mono">${v.toFixed(3)}</span><div class="bar"><i class="${v<floor?"low":""}" style="width:${v*100}%"></i></div>`}
-function render(){
-  const cases=RUNS[current].cases, q=$("filter").value.toLowerCase();
-  const tf=+$("t-faith").value,tr=+$("t-rel").value,tc=+$("t-cite").value;
-  $("t-faith-v").textContent=tf.toFixed(2);$("t-rel-v").textContent=tr.toFixed(2);$("t-cite-v").textContent=tc.toFixed(2);
-  const mf=mean(cases,"f"),mr=mean(cases,"r"),mc=mean(cases,"c");
-  $("m-faith").textContent=mf.toFixed(3);$("m-rel").textContent=mr.toFixed(3);$("m-cite").textContent=mc.toFixed(3);
-  const failures=[];
-  if(mf<tf)failures.push(`mean faithfulness ${mf.toFixed(3)} < threshold ${tf.toFixed(2)}`);
-  if(mr<tr)failures.push(`mean relevance ${mr.toFixed(3)} < threshold ${tr.toFixed(2)}`);
-  if(mc<tc)failures.push(`mean citation coverage ${mc.toFixed(3)} < threshold ${tc.toFixed(2)}`);
-  cases.forEach(c=>{if(c.f<0.5)failures.push(`case ${c.id}: faithfulness ${c.f.toFixed(3)} < per-case floor 0.50`)});
-  $("verdict").textContent=failures.length?"FAIL":"PASS";
-  $("verdict").style.color=failures.length?"var(--bad)":"var(--accent)";
-  $("verdict-note").textContent=failures.length?`${failures.length} gate failure${failures.length>1?"s":""}`:"all thresholds met";
-  $("failures").innerHTML=failures.length
-    ?failures.map(f=>`<div class="quote unsupported mono" style="font-size:13px">${f}</div>`).join("")
-    :`<div class="quote" style="border-left-color:var(--accent);background:var(--accent-soft);padding:8px 12px">Gate passes at these thresholds. In CI the CLI exits 0.</div>`;
-  const visible=cases.filter(c=>(c.id+c.q).toLowerCase().includes(q));
-  $("empty").hidden=visible.length>0;
-  $("rows").innerHTML=visible.map(c=>`<tr tabindex="0" data-id="${c.id}" aria-selected="${selected===c.id}">
-    <td><b style="font-weight:500">${c.id}</b><br><span style="color:var(--sub);font-size:13px">${c.q}</span></td>
-    <td>${bar(c.f,0.5)}</td><td>${bar(c.r,tr)}</td><td>${bar(c.c,tc)}</td>
-    <td class="mono" style="font-size:13px">${c.by}</td></tr>`).join("");
-  document.querySelectorAll("#rows tr").forEach(row=>{
-    const open=()=>{selected=row.dataset.id;showDetail(cases.find(c=>c.id===selected));render()};
-    row.addEventListener("click",open);
-    row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}});
+"use strict";
+/* ---- Metrics, ported from src/eval_harness/ (text.py + metrics.py) ---- */
+const STOP = new Set("a an the is are was were be been being of to in on for and or with as at by from it its this that these those i you he she we they".split(" "));
+const tokens = t => (t.toLowerCase().match(/[a-z0-9]+(?:\.[0-9]+)?/g) || []).filter(x => !STOP.has(x));
+function sentences(text){
+  const parts = (text.match(/.*?(?:(?<!\d)[.!?](?!\d)|$)/g) || [])
+    .map(s => s.trim()).filter(Boolean);
+  return parts.length ? parts : (text.trim() ? [text.trim()] : []);
+}
+function tfCosine(a, b){
+  const ca = {}, cb = {};
+  tokens(a).forEach(t => ca[t] = (ca[t]||0)+1);
+  tokens(b).forEach(t => cb[t] = (cb[t]||0)+1);
+  let dot = 0; for (const t in ca) if (cb[t]) dot += ca[t]*cb[t];
+  const na = Math.sqrt(Object.values(ca).reduce((s,v)=>s+v*v,0));
+  const nb = Math.sqrt(Object.values(cb).reduce((s,v)=>s+v*v,0));
+  return na && nb ? dot/(na*nb) : 0;
+}
+function containment(needle, haystack){
+  const n = new Set(tokens(needle)), h = new Set(tokens(haystack));
+  if (!n.size) return 0;
+  return [...n].filter(t => h.has(t)).length / n.size;
+}
+const NUMBERS = t => t.match(/\d+(?:\.\d+)?/g) || [];
+function faithfulness(answer, context){
+  const sents = sentences(answer);
+  if (!sents.length) return [0, []];
+  const ctxNums = new Set(NUMBERS(context));
+  const unsupported = sents.filter(s => {
+    const clean = s.replace(/\[\d+\]/g, "");
+    if (!tokens(clean).length) return false;
+    if (NUMBERS(clean).some(n => !ctxNums.has(n))) return true;
+    return containment(clean, context) < 0.6;
   });
+  return [(sents.length - unsupported.length)/sents.length, unsupported];
 }
-function showDetail(c){
-  const d=$("detail");d.className="open";
-  d.innerHTML=`<h3>${c.id}</h3><p style="color:var(--sub);margin:0">${c.q}</p>
-    <div class="quote">${c.a}</div>
-    ${c.bad.length?c.bad.map(b=>`<div class="quote unsupported"><b>Unsupported sentence.</b> ${b}<br><span style="color:var(--sub)">The stated number does not appear in the retrieved sources.</span></div>`).join("")
-      :`<p style="color:var(--accent);margin:8px 0 0">Every sentence is supported by the retrieved sources.</p>`}`;
+function relevance(answer, question){
+  if (!answer.trim() || !question.trim()) return 0;
+  return Math.min(1, 0.5*tfCosine(question, answer) + 0.5*containment(question, answer));
 }
-function setRun(name){current=name;selected=null;$("detail").className="";
-  $("run-stored").setAttribute("aria-current",name==="stored");
-  $("run-mock").setAttribute("aria-current",name==="mock");render()}
-$("run-stored").addEventListener("click",()=>setRun("stored"));
-$("run-mock").addEventListener("click",()=>setRun("mock"));
-["t-faith","t-rel","t-cite","filter"].forEach(id=>$(id).addEventListener("input",render));
+function citations(answer, nSources){
+  const sents = sentences(answer);
+  if (!sents.length) return [0, []];
+  let cited = 0; const invalid = [];
+  for (const s of sents) {
+    const idx = [...s.matchAll(/\[(\d+)\]/g)].map(m => +m[1]);
+    const valid = idx.filter(i => i >= 1 && i <= nSources);
+    invalid.push(...idx.filter(i => !valid.includes(i)));
+    if (valid.length) cited++;
+  }
+  return [cited/sents.length, [...new Set(invalid)].sort((a,b)=>a-b)];
+}
+const NON_UNITS = new Set("the a an and or of to in is are was were for with on at by from".split(" "));
+function numericClaims(answer, context){
+  const clean = answer.replace(/\[\d+\]/g, "");
+  const ctxNums = new Set(NUMBERS(context));
+  const claims = [];
+  for (const m of clean.matchAll(/(\d+(?:\.\d+)?)\s*([a-zA-Z%]+)?/g)) {
+    const value = m[1];
+    let unit = m[2] ? m[2].toLowerCase() : null;
+    if (unit && NON_UNITS.has(unit)) unit = null;
+    if (!ctxNums.has(value))
+      claims.push({value, unit, supported:false, reason:"number not in sources"});
+    else if (unit && !new RegExp("\\b" + value.replace(".","\\.") + "\\s*" + unit + "\\b")
+        .test(context.toLowerCase()))
+      claims.push({value, unit, supported:false, reason:"unit mismatch"});
+    else claims.push({value, unit, supported:true, reason:"ok"});
+  }
+  return claims;
+}
+const round4 = x => Math.round(x*10000)/10000;
+function scoreCase(c, answer){
+  const context = c.sources.join("\n");
+  const [faith, unsupported] = faithfulness(answer, context);
+  const [cov, invalid] = citations(answer, c.sources.length);
+  const claims = numericClaims(answer, context);
+  const acc = claims.length ? claims.filter(x => x.supported).length/claims.length : 1;
+  return {faithfulness: round4(faith), answer_relevance: round4(relevance(answer, c.question)),
+    citation_coverage: round4(cov), numeric_claim_accuracy: round4(acc),
+    unsupported_sentences: unsupported, invalid_citations: invalid, numeric_claims: claims};
+}
+function mockGenerate(c){
+  const ranked = [];
+  c.sources.forEach((src, i) => sentences(src).forEach(s =>
+    ranked.push([tfCosine(c.question, s), i+1, s.replace(/[.!?]+$/,"")])));
+  ranked.sort((a,b) => b[0]-a[0]);
+  const picked = ranked.slice(0,2);
+  if (!picked.length) return "I do not have enough information to answer.";
+  return picked.map(([,i,t]) => t + " [" + i + "].").join(" ");
+}
+
+/* ---- Sample dataset: data/sample.jsonl, verbatim ---- */
+const CASES = [
+  {id:"refund-window", question:"How long do customers have to request a refund?",
+   sources:["Customers may request a refund within 30 days of purchase.",
+            "Refunds are issued to the original payment method within 5 business days."],
+   answer:"Customers may request a refund within 30 days of purchase [1].",
+   expected_keywords:["30 days"]},
+  {id:"password-reset", question:"How does a user reset their password?",
+   sources:["Users reset their password from the account settings page.",
+            "A password reset link expires after 15 minutes."],
+   answer:"Users reset their password from the account settings page [1]. The reset link expires after 15 minutes [2]."},
+  {id:"hallucinated-sla", question:"What uptime does the service guarantee?",
+   sources:["The service targets 99.9 percent monthly uptime.",
+            "Scheduled maintenance is announced 7 days in advance."],
+   answer:"The service guarantees 100 percent uptime with a full refund for any downtime [1]."},
+  {id:"support-hours", question:"When is support available?",
+   sources:["Support is available Monday to Friday, 9am to 6pm IST.",
+            "Enterprise customers get a dedicated support engineer."]}
+];
+function runDataset(regenerate){
+  const results = CASES.map(c => {
+    const useStored = !regenerate && c.answer != null;
+    const answer = useStored ? c.answer : mockGenerate(c);
+    const kw = c.expected_keywords || [];
+    return {id:c.id, question:c.question, answer,
+      generated_by: useStored ? "dataset" : "mock-extractive",
+      scores: scoreCase(c, answer),
+      keyword_misses: kw.filter(k => !answer.toLowerCase().includes(k.toLowerCase()))};
+  });
+  const agg = {};
+  for (const m of ["faithfulness","answer_relevance","citation_coverage","numeric_claim_accuracy"])
+    agg[m] = round4(results.reduce((s,r) => s + r.scores[m], 0)/results.length);
+  agg.cases = results.length;
+  return {results, aggregates: agg};
+}
+const RUNS = [
+  {label:"stored answers", sub:"one answer is hallucinated", report: runDataset(false)},
+  {label:"mock-extractive regen", sub:"labelled mock, offline", report: runDataset(true)}
+];
+const config = {min_faithfulness:0.8, min_relevance:0.3,
+  min_citation_coverage:0.5, min_case_faithfulness:0.5};
+function gate(report){
+  const failures = [], a = report.aggregates;
+  for (const [m, floor] of [["faithfulness",config.min_faithfulness],
+      ["answer_relevance",config.min_relevance],
+      ["citation_coverage",config.min_citation_coverage]])
+    if (a[m] < floor) failures.push("mean " + m + " " + a[m] + " < threshold " + floor);
+  for (const r of report.results) {
+    if (r.scores.faithfulness < config.min_case_faithfulness)
+      failures.push("case " + r.id + ": faithfulness " + r.scores.faithfulness +
+        " < per-case floor " + config.min_case_faithfulness);
+    const bad = r.scores.numeric_claims.filter(c => !c.supported);
+    if (bad.length) failures.push("case " + r.id + ": unsupported numeric claims " +
+      bad.map(c => c.value + (c.unit ? " " + c.unit : "") + " (" + c.reason + ")").join(", "));
+    if (r.scores.invalid_citations.length)
+      failures.push("case " + r.id + ": invalid citations [" + r.scores.invalid_citations + "]");
+    if (r.keyword_misses.length)
+      failures.push("case " + r.id + ": missing expected keywords " + r.keyword_misses.join(", "));
+  }
+  return failures;
+}
+
+/* ---- UI ---- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let currentRun = 0, selectedCase = "hallucinated-sla", reportTab = "md";
+
+function renderRuns(){
+  $("runs").innerHTML = RUNS.map((r, i) => {
+    const failures = gate(r.report);
+    return `<button class="run" data-run="${i}" aria-current="${i===currentRun}">
+      <span class="pill ${failures.length ? "fail" : "pass"}">${failures.length ? "FAIL" : "PASS"}</span>
+      <b>${esc(r.label)}</b><small>${esc(r.sub)}</small>
+      <small class="mono">faithfulness ${r.report.aggregates.faithfulness}</small></button>`;
+  }).join("");
+  document.querySelectorAll("[data-run]").forEach(el =>
+    el.addEventListener("click", () => { currentRun = +el.dataset.run; render(); }));
+  const [a, b] = RUNS.map(r => r.report.aggregates);
+  const rows = ["faithfulness","answer_relevance","citation_coverage","numeric_claim_accuracy"]
+    .map(m => `<div class="claim"><span class="mono">${m}</span>
+      <span class="mono">${a[m]} → ${b[m]} (${b[m]-a[m] >= 0 ? "+" : ""}${round4(b[m]-a[m])})</span></div>`).join("");
+  $("diff").innerHTML = `<div class="card" style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--bg)">
+    <b style="color:var(--text);font-size:13px">diff run 1 → run 2</b>${rows}
+    <p style="margin:8px 0 0">Regression: <b style="color:var(--text)">hallucinated-sla</b> faithfulness 0 → 1 in run 2 (mock regeneration). Same dataset hash.</p></div>`;
+}
+function scoreCell(v, floor){
+  const low = v < floor;
+  return `<td class="num"><span class="score mono ${low ? "low" : ""}">${v}</span>
+    <div class="bar"><i class="${low ? "low" : ""}" style="width:${Math.round(v*100)}%"></i></div></td>`;
+}
+function render(){
+  renderRuns();
+  const report = RUNS[currentRun].report, failures = gate(report);
+  const passed = failures.length === 0;
+  $("verdict").className = "verdict " + (passed ? "pass" : "fail");
+  $("verdict").innerHTML = `<span class="big">${passed ? "PASS" : "FAIL"}</span>
+    <span>${report.aggregates.cases} cases · faithfulness ${report.aggregates.faithfulness} ·
+    relevance ${report.aggregates.answer_relevance} · citations ${report.aggregates.citation_coverage} ·
+    numeric claims ${report.aggregates.numeric_claim_accuracy}</span>
+    <span class="exit mono">exit code ${passed ? 0 : 1}</span>`;
+  $("case-rows").innerHTML = report.results.map(r => `
+    <tr class="case" data-case="${r.id}" tabindex="0" aria-selected="${r.id===selectedCase}">
+      <td><b class="mono" style="font-size:12.5px">${r.id}</b></td>
+      ${scoreCell(r.scores.faithfulness, config.min_case_faithfulness)}
+      ${scoreCell(r.scores.answer_relevance, 0)}
+      ${scoreCell(r.scores.citation_coverage, 0)}
+      ${scoreCell(r.scores.numeric_claim_accuracy, 1)}
+      <td class="mono" style="font-size:12px">${r.generated_by}</td></tr>`).join("");
+  document.querySelectorAll("tr.case").forEach(el => {
+    const pick = () => { selectedCase = el.dataset.case; render(); };
+    el.addEventListener("click", pick);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  });
+  $("failures").innerHTML = failures.map(f => `<li>${esc(f)}</li>`).join("");
+  renderChart(report); renderReport(report, failures); renderInspector(report);
+}
+function renderChart(report){
+  const metrics = [["Faithfulness","faithfulness",config.min_faithfulness],
+    ["Relevance","answer_relevance",config.min_relevance],
+    ["Citations","citation_coverage",config.min_citation_coverage],
+    ["Numeric claims","numeric_claim_accuracy",1]];
+  const W = 640, rowH = 34, H = metrics.length*rowH + 28, x0 = 130, x1 = W-70;
+  const x = v => x0 + v*(x1-x0);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Metric means versus gate thresholds">`;
+  for (const g of [0, .25, .5, .75, 1])
+    svg += `<line x1="${x(g)}" y1="8" x2="${x(g)}" y2="${H-20}" stroke="#e4e4e7"/>
+      <text x="${x(g)}" y="${H-6}" font-size="11" fill="#71717a" text-anchor="middle" font-family="IBM Plex Mono">${g}</text>`;
+  metrics.forEach(([label, key, floor], i) => {
+    const y = 14 + i*rowH, v = report.aggregates[key], ok = v >= floor;
+    svg += `<text x="${x0-10}" y="${y+13}" font-size="12.5" fill="#18181b" text-anchor="end">${label}</text>
+      <rect x="${x0}" y="${y}" width="${Math.max(2, x(v)-x0)}" height="16" rx="3"
+        fill="${ok ? "#3F6212" : "#b91c1c"}"/>
+      <line x1="${x(floor)}" y1="${y-3}" x2="${x(floor)}" y2="${y+19}" stroke="#18181b" stroke-width="2"/>
+      <text x="${x(v)+8}" y="${y+13}" font-size="12" fill="#52525b" font-family="IBM Plex Mono">${v} / ${floor}</text>`;
+  });
+  $("chart").innerHTML = svg + "</svg>" +
+    '<p class="note" style="padding:0">Bar = mean score, tick = gate threshold.</p>';
+}
+function renderReport(report, failures){
+  const a = report.aggregates;
+  if (reportTab === "json") {
+    $("report-body").textContent = JSON.stringify({passed: !failures.length,
+      aggregates: a, thresholds: config, failures,
+      cases: report.results.map(r => ({id:r.id, generated_by:r.generated_by,
+        scores:r.scores}))}, null, 2);
+    return;
+  }
+  const lines = ["# LLM Eval Report — " + (failures.length ? "FAIL" : "PASS"), "",
+    "Cases: " + a.cases, "",
+    "| Metric | Mean | Threshold |", "|---|---|---|",
+    "| Faithfulness | " + a.faithfulness + " | " + config.min_faithfulness + " |",
+    "| Answer relevance | " + a.answer_relevance + " | " + config.min_relevance + " |",
+    "| Citation coverage | " + a.citation_coverage + " | " + config.min_citation_coverage + " |",
+    "| Numeric claim accuracy | " + a.numeric_claim_accuracy + " | 1.0 |", ""];
+  if (failures.length) lines.push("## Gate failures", "",
+    ...failures.map(f => "- " + f), "");
+  lines.push("## Cases", "",
+    "| ID | Faithfulness | Relevance | Citations | Generated by |",
+    "|---|---|---|---|---|");
+  for (const r of report.results) {
+    lines.push("| " + r.id + " | " + r.scores.faithfulness + " | " +
+      r.scores.answer_relevance + " | " + r.scores.citation_coverage +
+      " | " + r.generated_by + " |");
+    for (const u of r.scores.unsupported_sentences)
+      lines.push("| ↳ unsupported | " + u + " | | | |");
+  }
+  $("report-body").textContent = lines.join("\n");
+}
+function renderInspector(report){
+  const r = report.results.find(x => x.id === selectedCase) || report.results[0];
+  const c = CASES.find(x => x.id === r.id);
+  const claims = r.scores.numeric_claims.length
+    ? r.scores.numeric_claims.map(cl => `<div class="claim">
+        <span class="mono">${esc(cl.value)}${cl.unit ? " " + esc(cl.unit) : ""}</span>
+        <span class="${cl.supported ? "ok" : "bad"}">${esc(cl.reason)}</span></div>`).join("")
+    : '<p>No numeric claims in this answer.</p>';
+  $("inspector-body").innerHTML = `
+    <div class="card"><b class="mono" style="font-size:13px">${r.id}</b>
+      <p style="margin:6px 0 0">${esc(c.question)}</p></div>
+    <h3>Sources</h3>
+    ${c.sources.map((s,i) => `<div class="card"><span class="mono">[${i+1}]</span> ${esc(s)}</div>`).join("")}
+    <h3>Answer <span class="mono" style="color:var(--faint);font-size:12px">(${r.generated_by})</span></h3>
+    <div class="card">${esc(r.answer)}</div>
+    <h3>Unsupported sentences</h3>
+    ${r.scores.unsupported_sentences.length
+      ? r.scores.unsupported_sentences.map(u => `<div class="unsupported">${esc(u)}</div>`).join("")
+      : "<p>None — every sentence is supported by the sources.</p>"}
+    <h3>Numeric claims</h3>
+    <div class="card">${claims}</div>
+    <h3>Scores</h3>
+    <div class="card mono" style="font-size:12.5px">
+      faithfulness ${r.scores.faithfulness}<br>
+      relevance ${r.scores.answer_relevance}<br>
+      citation coverage ${r.scores.citation_coverage}<br>
+      numeric claim accuracy ${r.scores.numeric_claim_accuracy}
+      ${r.scores.invalid_citations.length ? "<br>invalid citations: " + r.scores.invalid_citations : ""}
+    </div>`;
+}
+const SLIDERS = [
+  ["min_faithfulness","Mean faithfulness","Dataset mean must clear this."],
+  ["min_relevance","Mean relevance","Question-term coverage + TF cosine."],
+  ["min_citation_coverage","Mean citation coverage","Sentences carrying a valid [n]."],
+  ["min_case_faithfulness","Per-case faithfulness floor","One hallucinated answer fails the build."]
+];
+$("sliders").innerHTML = SLIDERS.map(([key, label, hint]) => `
+  <div class="slider">
+    <label for="s-${key}">${label} <span class="mono" id="v-${key}">${config[key]}</span></label>
+    <input type="range" id="s-${key}" min="0" max="1" step="0.05" value="${config[key]}">
+    <small>${hint}</small>
+  </div>`).join("");
+SLIDERS.forEach(([key]) => $("s-"+key).addEventListener("input", e => {
+  config[key] = +e.target.value;
+  $("v-"+key).textContent = config[key].toFixed(2).replace(/0$/,"");
+  render();
+}));
+document.querySelectorAll(".tab").forEach(el =>
+  el.addEventListener("click", () => {
+    reportTab = el.dataset.tab;
+    document.querySelectorAll(".tab").forEach(t =>
+      t.setAttribute("aria-selected", t === el));
+    render();
+  }));
 render();
 </script>
 </body>

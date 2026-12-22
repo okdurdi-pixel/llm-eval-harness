@@ -14,6 +14,9 @@ class EvalConfig:
     # Per-case floor: one fully hallucinated answer should fail CI even if
     # the mean looks fine.
     min_case_faithfulness: float=0.5
+    # Any unsupported numeric claim fails the case: invented figures are
+    # the highest-severity hallucination class this harness can detect.
+    min_numeric_claim_accuracy: float=1.0
 
 @dataclass
 class CaseResult:
@@ -54,7 +57,8 @@ def run_dataset(cases: list[EvalCase], config: EvalConfig=EvalConfig(), generato
                                   score_case(case.question, answer, list(case.sources)).to_dict(),
                                   hits, misses))
     agg={m: round(mean(r.scores[m] for r in results),4)
-         for m in ("faithfulness","answer_relevance","citation_coverage")}
+         for m in ("faithfulness","answer_relevance","citation_coverage",
+                   "numeric_claim_accuracy")}
     agg["cases"]=len(results)
     failures=[]
     for metric, floor in (("faithfulness",config.min_faithfulness),
@@ -66,6 +70,9 @@ def run_dataset(cases: list[EvalCase], config: EvalConfig=EvalConfig(), generato
         if r.scores["faithfulness"] < config.min_case_faithfulness:
             failures.append(f"case {r.id}: faithfulness {r.scores['faithfulness']} "
                             f"< per-case floor {config.min_case_faithfulness}")
+        if r.scores["numeric_claim_accuracy"] < config.min_numeric_claim_accuracy:
+            bad=[c for c in r.scores["numeric_claims"] if not c["supported"]]
+            failures.append(f"case {r.id}: unsupported numeric claims {bad}")
         if r.scores["invalid_citations"]:
             failures.append(f"case {r.id}: invalid citations {r.scores['invalid_citations']}")
         if r.keyword_misses:
